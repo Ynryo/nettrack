@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  database:
+    container_name: nettrack_db
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: nettrack
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+    ports:
+      - "5433:5432"
+    volumes:
+      - database_data:/var/lib/postgresql/data:rw
+
+  php:
+    container_name: nettrack_app
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - database
+    command: php -S 0.0.0.0:8000 -t public
+
+volumes:
+  database_data:
